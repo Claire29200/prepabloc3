@@ -29,7 +29,7 @@ const Comments = ({ articleId }) => {
 
     useEffect(() => {
         let cancelled = false;
-        API.get(`/articles/${articleId}/comments`)
+        API.get(`/articles/${encodeURIComponent(articleId)}/comments`)
             .then(({ data }) => { if (!cancelled) setComments(data); })
             .catch((err) => { if (!cancelled) setError(errorMessage(err)); });
         return () => { cancelled = true; };
@@ -41,7 +41,7 @@ const Comments = ({ articleId }) => {
         setSending(true);
         setError('');
         try {
-            const { data } = await API.post(`/articles/${articleId}/comments`, { content });
+            const { data } = await API.post(`/articles/${encodeURIComponent(articleId)}/comments`, { content });
             setComments((prev) => [...prev, data]);
             setContent('');
         } catch (err) {
@@ -54,7 +54,7 @@ const Comments = ({ articleId }) => {
     const handleUpdate = async (id) => {
         setError('');
         try {
-            const { data } = await API.put(`/comments/${id}`, { content: editContent });
+            const { data } = await API.put(`/comments/${encodeURIComponent(id)}`, { content: editContent });
             setComments((prev) => prev.map((c) => (c.id === id ? data : c)));
             setEditingId(null);
         } catch (err) {
@@ -66,7 +66,7 @@ const Comments = ({ articleId }) => {
         if (!window.confirm('Voulez-vous vraiment supprimer ce commentaire ?')) return;
         setError('');
         try {
-            await API.delete(`/comments/${id}`);
+            await API.delete(`/comments/${encodeURIComponent(id)}`);
             setComments((prev) => prev.filter((c) => c.id !== id));
         } catch (err) {
             setError(errorMessage(err));
