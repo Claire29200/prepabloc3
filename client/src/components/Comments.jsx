@@ -10,7 +10,12 @@ import { SERVER_URL } from '../config';
 const MAX_LENGTH = 5000;
 
 const errorMessage = (err) => err.response?.data?.message || 'Une erreur est survenue.';
-
+// Un identifiant de commentaire ne peut être qu'un entier positif
+const toId = (value) => {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n <= 0) throw new Error('Identifiant invalide.');
+    return n;
+};
 // Seconde barrière côté client (défense en profondeur) : le serveur a déjà
 // nettoyé le HTML, on le repasse quand même dans DOMPurify avant affichage.
 const SafeHtml = ({ html }) => {
@@ -54,7 +59,7 @@ const Comments = ({ articleId }) => {
     const handleUpdate = async (id) => {
         setError('');
         try {
-            const { data } = await API.put(`/comments/${encodeURIComponent(id)}`, { content: editContent });
+            const { data } = await API.put(`/comments/${toId(id)}`, { content: editContent });
             setComments((prev) => prev.map((c) => (c.id === id ? data : c)));
             setEditingId(null);
         } catch (err) {
@@ -66,7 +71,7 @@ const Comments = ({ articleId }) => {
         if (!window.confirm('Voulez-vous vraiment supprimer ce commentaire ?')) return;
         setError('');
         try {
-            await API.delete(`/comments/${encodeURIComponent(id)}`);
+            await API.delete(`/comments/${toId(id)}`);
             setComments((prev) => prev.filter((c) => c.id !== id));
         } catch (err) {
             setError(errorMessage(err));
